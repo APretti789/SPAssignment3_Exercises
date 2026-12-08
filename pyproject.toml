@@ -1,0 +1,66 @@
+[project]
+name = "clean-code-exercise"
+version = "0.1.0"
+description = "My exercise repo for DA214A Methods for Sustainable Programming"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "complexipy>=4",
+    "poethepoet>=0.37",
+    "pytest>=8.4",
+    "pytest-cov>=7",
+    "radon>=6",
+    "ruff>=0.14",
+]
+
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]     # every package in src/ is installed (editable), so `uv run python -m dice` works
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Tasks: uv run poe <task>, or uv run poe to list them.
+
+[tool.poe.tasks]
+test = { cmd = "pytest", help = "Run the tests" }
+coverage = { cmd = "pytest --cov --cov-report=term-missing", help = "Run the tests and show the coverage" }
+lint = { cmd = "ruff check", help = "Find errors and code smells" }
+format = { cmd = "ruff format", help = "Format all the code" }
+format-check = { cmd = "ruff format --check", help = "Check that the code is formatted" }
+fix = { sequence = ["ruff check --fix", "ruff format"], default_item_type = "cmd", help = "Fix what ruff can, then format" }
+check = { sequence = ["lint", "format-check", "test"], help = "Lint, format check and tests: run before you commit" }
+
+[tool.poe.tasks.metrics]
+help = "Measure the code: complexity and maintainability"
+sequence = [
+    { cmd = "radon cc --show-complexity --average src" },
+    { cmd = "radon mi --show src" },
+    { cmd = "complexipy --ignore-complexity src" },   # mark functions above 15, but do not fail
+]
+
+# ---------------------------------------------------------------------------------------------------------------------
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--import-mode=importlib"]
+
+[tool.coverage.run]
+source = ["src"]
+branch = true
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+extend-exclude = ["doc", "exercise"]   # the teacher's material, updated from the template
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, isort, pep8-naming, pyupgrade, bugbear, simplify, complexity (mccabe)
+select = ["E", "W", "F", "I", "N", "UP", "B", "SIM", "C90"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
